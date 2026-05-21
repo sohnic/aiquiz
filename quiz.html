@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Covering AI — Vocabulary Quiz</title>
+<style>
+  :root {
+    --navy: #001F5B;
+    --red: #E2001A;
+    --white: #FFFFFF;
+    --light-grey: #F4F5F7;
+    --mid-grey: #D1D5DB;
+    --dark-grey: #4B5563;
+    --green: #15803D;
+    --green-bg: #F0FDF4;
+    --red-bg: #FFF1F2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: var(--light-grey);
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--navy);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header .logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  header .logo span {
+    color: var(--red);
+  }
+
+  header .subtitle {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+
+  .progress-bar-outer {
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    width: 100%;
+  }
+
+  .progress-bar-inner {
+    height: 4px;
+    background: var(--red);
+    transition: width 0.4s ease;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 60px;
+  }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  #start-screen h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  #start-screen h1 span { color: var(--red); }
+
+  #start-screen p {
+    color: var(--dark-grey);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .section-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+
+  .section-list li {
+    background: var(--white);
+    border: 1px solid var(--mid-grey);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--navy);
+  }
+
+  .section-list li .count {
+    background: var(--navy);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-block;
+    padding: 14px 36px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .btn-secondary {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+  }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; max-width: 680px; width: 100%; }
+
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .question-counter {
+    font-size: 13px;
+    color: var(--dark-grey);
+  }
+
+  .question-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    padding: 14px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--mid-grey);
+    background: var(--white);
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--navy);
+    line-height: 1.4;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--navy);
+    background: var(--light-grey);
+  }
+
+  .option.selected {
+    border-color: var(--navy);
+    background: #EEF1F8;
+  }
+
+  .option.correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .option.wrong {
+    border-color: var(--red);
+    background: var(--red-bg);
+    color: var(--red);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+
+  .option.disabled { cursor: default; }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--light-grey);
+    color: var(--dark-grey);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .option.correct .option-letter {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  .option.wrong .option-letter {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .feedback-box {
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .feedback-box.correct {
+    background: var(--green-bg);
+    border: 1px solid #86EFAC;
+    color: #166534;
+  }
+
+  .feedback-box.wrong {
+    background: var(--red-bg);
+    border: 1px solid #FECACA;
+    color: #991B1B;
+  }
+
+  .quiz-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  /* ── END SCREEN ── */
+  #end-screen {
+    display: none;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .score-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 48px 40px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 28px;
+  }
+
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+  }
+
+  .score-ring .score-number {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .score-ring .score-total {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .score-label {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .score-sublabel {
+    font-size: 15px;
+    color: var(--dark-grey);
+    line-height: 1.5;
+    max-width: 380px;
+    margin: 0 auto 28px;
+  }
+
+  .section-scores {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .section-score-item {
+    background: var(--light-grey);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: left;
+    min-width: 160px;
+  }
+
+  .section-score-item .ss-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dark-grey);
+    margin-bottom: 4px;
+  }
+
+  .section-score-item .ss-score {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .end-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">AFP<span>.</span></div>
+    <div class="subtitle">Covering AI — Vocabulary Quiz</div>
+  </div>
+</header>
+<div class="progress-bar-outer">
+  <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+</div>
+
+<main>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <h1>AI Vocabulary<br><span>Quick Quiz</span></h1>
+    <p>Test your knowledge of the key terms behind today's AI story. 12 questions across three sections.</p>
+    <ul class="section-list">
+      <li>🧠 Language Models <span class="count">4 questions</span></li>
+      <li>⚡ Infrastructure <span class="count">3 questions</span></li>
+      <li>⚖️ Governance &amp; Safety <span class="count">5 questions</span></li>
+    </ul>
+    <button class="btn btn-primary" onclick="startQuiz()">Start quiz</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="quiz-meta">
+      <span class="section-label" id="section-label"></span>
+      <span class="question-counter" id="question-counter"></span>
+    </div>
+    <div class="question-card">
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="quiz-actions">
+      <button class="btn btn-secondary" id="next-btn" onclick="nextQuestion()" style="display:none">Next →</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen">
+    <div class="score-card">
+      <div class="score-ring">
+        <span class="score-number" id="final-score">0</span>
+        <span class="score-total" id="final-total">/ 12</span>
+      </div>
+      <div class="score-label" id="score-label"></div>
+      <div class="score-sublabel" id="score-sublabel"></div>
+      <div class="section-scores" id="section-scores"></div>
+    </div>
+    <div class="end-actions">
+      <button class="btn btn-outline" onclick="reviewMissed()">Review missed questions</button>
+      <button class="btn btn-primary" onclick="restartQuiz()">Try again</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const QUESTIONS = [
+  // Language Models
+  {
+    section: "Language Models",
+    q: "What does LLM stand for?",
+    correct: "Large Language Model — the most visible type of generative AI, powering tools like ChatGPT and Gemini.",
+    options: [
+      "Large Language Model — the most visible type of generative AI, powering tools like ChatGPT and Gemini.",
+      "Long Learning Machine — a neural network trained over extended periods.",
+      "Limited Logic Module — a constrained AI system for specific tasks.",
+      "Layered Linear Model — a deep learning architecture."
+    ]
+  },
+  {
+    section: "Language Models",
+    q: "What is a parameter in an AI model?",
+    correct: "A measure of model size, counted in billions or trillions — the more parameters, the more data the model has trained on.",
+    options: [
+      "A measure of model size, counted in billions or trillions — the more parameters, the more data the model has trained on.",
+      "A type of AI safety guardrail that limits harmful outputs.",
+      "The input prompt given to an AI model.",
+      "A unit of cost charged per API query."
+    ]
+  },
+  {
+    section: "Language Models",
+    q: "What is a reasoning model?",
+    correct: "A model that works through a problem step by step before giving an answer, rather than responding immediately.",
+    options: [
+      "A model that works through a problem step by step before giving an answer, rather than responding immediately.",
+      "A model trained exclusively on scientific and academic data.",
+      "A model that generates images from text descriptions.",
+      "A model that translates between programming languages."
+    ]
+  },
+  {
+    section: "Language Models",
+    q: "What is a token?",
+    correct: "The basic unit of text processed by an LLM — roughly a word or part of a word. Models read and generate text token by token.",
+    options: [
+      "The basic unit of text processed by an LLM — roughly a word or part of a word. Models read and generate text token by token.",
+      "A security key used to authenticate API access.",
+      "A billing unit charged per AI query.",
+      "A type of GPU memory allocation."
+    ]
+  },
+  // Infrastructure
+  {
+    section: "Infrastructure",
+    q: "What is a GPU?",
+    correct: "Graphics Processing Unit — the chips indispensable for training AI models and running them in production.",
+    options: [
+      "Graphics Processing Unit — the chips indispensable for training AI models and running them in production.",
+      "General Processing Unit — a standard office computer chip.",
+      "Generative Pre-training Utility — a core AI software component.",
+      "Global Processing Unit — a cloud computing standard."
+    ]
+  },
+  {
+    section: "Infrastructure",
+    q: "What does \"compute\" mean in AI contexts?",
+    correct: "Shorthand for computing power — a scarce and expensive resource that shapes which companies and countries can compete in AI.",
+    options: [
+      "Shorthand for computing power — a scarce and expensive resource that shapes which companies and countries can compete in AI.",
+      "The process of verifying AI outputs for factual accuracy.",
+      "A type of cloud storage optimised for large datasets.",
+      "A standard measure of AI model intelligence."
+    ]
+  },
+  {
+    section: "Infrastructure",
+    q: "What is a data centre in AI terms?",
+    correct: "The physical infrastructure powering AI — server farms requiring vast amounts of land, energy, and capital.",
+    options: [
+      "The physical infrastructure powering AI — server farms requiring vast amounts of land, energy, and capital.",
+      "A database of verified sources used to train AI models.",
+      "A regulatory body that oversees AI development.",
+      "A type of neural network architecture."
+    ]
+  },
+  // Governance & Safety
+  {
+    section: "Governance & Safety",
+    q: "What is the open source debate in AI?",
+    correct: "Whether to release model code publicly or keep it closed. Meta, Mistral, and DeepSeek publish openly; OpenAI and Google do not. The debate centres on innovation versus control.",
+    options: [
+      "Whether to release model code publicly or keep it closed. Meta, Mistral, and DeepSeek publish openly; OpenAI and Google do not. The debate centres on innovation versus control.",
+      "Whether AI models should be permitted to browse the internet unsupervised.",
+      "Whether journalists are legally required to disclose AI use in their reporting.",
+      "Whether AI training data is subject to copyright law."
+    ]
+  },
+  {
+    section: "Governance & Safety",
+    q: "What is alignment in AI?",
+    correct: "Ensuring AI behaviour conforms to human values — a core challenge for developers trying to make models that are helpful, honest, and safe.",
+    options: [
+      "Ensuring AI behaviour conforms to human values — a core challenge for developers trying to make models that are helpful, honest, and safe.",
+      "Fine-tuning a model to work in a specific language or dialect.",
+      "Matching AI output style to a publication's house style guide.",
+      "Synchronising AI tools across different newsroom systems."
+    ]
+  },
+  {
+    section: "Governance & Safety",
+    q: "What is an AI hallucination?",
+    correct: "A false or fabricated output generated with apparent confidence, regardless of accuracy — a critical risk for any journalist using AI.",
+    options: [
+      "A false or fabricated output generated with apparent confidence, regardless of accuracy — a critical risk for any journalist using AI.",
+      "When an AI model refuses to answer a sensitive question.",
+      "A type of bias introduced during model training.",
+      "The process of generating images from text prompts."
+    ]
+  },
+  {
+    section: "Governance & Safety",
+    q: "What is an AI agent?",
+    correct: "An autonomous tool that executes tasks without step-by-step human instruction — capable of planning, taking actions, and using other tools to complete a goal.",
+    options: [
+      "An autonomous tool that executes tasks without step-by-step human instruction — capable of planning, taking actions, and using other tools to complete a goal.",
+      "A human moderator who reviews AI-generated content before publication.",
+      "A chatbot trained specifically on customer service conversations.",
+      "A software tool for detecting AI-generated text."
+    ]
+  },
+  {
+    section: "Governance & Safety",
+    q: "What is AGI?",
+    correct: "Artificial General Intelligence — a hypothetical AI capable of performing any intellectual task a human can. Still unrealised, but widely cited as the industry's stated goal.",
+    options: [
+      "Artificial General Intelligence — a hypothetical AI capable of performing any intellectual task a human can. Still unrealised, but widely cited as the industry's stated goal.",
+      "Automated Generation Interface — the API layer connecting AI tools.",
+      "Adaptive Gradient Intelligence — a machine learning optimisation method.",
+      "Advanced Generative Imaging — AI systems that create photorealistic visuals."
+    ]
+  }
+];
+
+// Shuffle helper
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let current = 0;
+let score = 0;
+let answered = false;
+let sectionScores = {};
+let missedQuestions = [];
+let shuffledQuestions = [];
+let reviewMode = false;
+let reviewQueue = [];
+let reviewCurrent = 0;
+
+function startQuiz() {
+  shuffledQuestions = shuffle(QUESTIONS);
+  sectionScores = {};
+  missedQuestions = [];
+  current = 0;
+  score = 0;
+  answered = false;
+  reviewMode = false;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = reviewMode ? reviewQueue[reviewCurrent] : shuffledQuestions[current];
+  const total = reviewMode ? reviewQueue.length : shuffledQuestions.length;
+  const idx = reviewMode ? reviewCurrent : current;
+
+  answered = false;
+
+  document.getElementById('section-label').textContent = q.section;
+  document.getElementById('question-counter').textContent = `Question ${idx + 1} of ${total}`;
+
+  const pct = (idx / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  document.getElementById('question-text').textContent = q.q;
+
+  const opts = shuffle(q.options);
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(btn, opt, q.correct, q);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function selectOption(btn, chosen, correct, q) {
+  if (answered) return;
+  answered = true;
+
+  const allOptions = document.querySelectorAll('.option');
+  allOptions.forEach(o => {
+    o.classList.add('disabled');
+    const text = o.querySelector('span:last-child').textContent;
+    if (text === correct) o.classList.add('correct');
+    else if (o === btn && chosen !== correct) o.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback-box');
+  if (chosen === correct) {
+    fb.className = 'feedback-box correct';
+    fb.textContent = '✓ Correct.';
+    if (!reviewMode) {
+      score++;
+      const s = q.section;
+      if (!sectionScores[s]) sectionScores[s] = { right: 0, total: 0 };
+      sectionScores[s].right++;
+      sectionScores[s].total++;
+    }
+  } else {
+    fb.className = 'feedback-box wrong';
+    fb.textContent = `✗ The correct answer: ${correct}`;
+    if (!reviewMode) {
+      const s = q.section;
+      if (!sectionScores[s]) sectionScores[s] = { right: 0, total: 0 };
+      sectionScores[s].total++;
+      missedQuestions.push(q);
+    }
+  }
+  fb.style.display = 'block';
+
+  const nextBtn = document.getElementById('next-btn');
+  const isLast = reviewMode
+    ? reviewCurrent >= reviewQueue.length - 1
+    : current >= shuffledQuestions.length - 1;
+
+  nextBtn.textContent = isLast ? (reviewMode ? 'Back to results' : 'See results') : 'Next →';
+  nextBtn.style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  if (reviewMode) {
+    reviewCurrent++;
+    if (reviewCurrent >= reviewQueue.length) {
+      showEnd();
+    } else {
+      renderQuestion();
+    }
+  } else {
+    current++;
+    if (current >= shuffledQuestions.length) {
+      showEnd();
+    } else {
+      renderQuestion();
+    }
+  }
+}
+
+function showEnd() {
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+
+  const total = shuffledQuestions.length;
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-total').textContent = `/ ${total}`;
+
+  const pct = score / total;
+  let label, sublabel;
+  if (pct === 1)       { label = 'Perfect score!';     sublabel = 'You know your AI vocabulary inside out.'; }
+  else if (pct >= 0.8) { label = 'Strong result';       sublabel = 'You have a solid grasp of the key terms. Review any you missed to fill the gaps.'; }
+  else if (pct >= 0.6) { label = 'Good foundation';     sublabel = 'You know the basics — revisiting the missed questions will sharpen the details.'; }
+  else                  { label = 'Worth a second run'; sublabel = 'AI vocabulary is dense. Try reviewing the missed questions, then take another pass.'; }
+
+  document.getElementById('score-label').textContent = label;
+  document.getElementById('score-sublabel').textContent = sublabel;
+
+  const ssContainer = document.getElementById('section-scores');
+  ssContainer.innerHTML = '';
+  Object.entries(sectionScores).forEach(([name, data]) => {
+    const item = document.createElement('div');
+    item.className = 'section-score-item';
+    item.innerHTML = `<div class="ss-label">${name}</div><div class="ss-score">${data.right} / ${data.total}</div>`;
+    ssContainer.appendChild(item);
+  });
+
+  const reviewBtn = document.querySelector('.end-actions button');
+  if (missedQuestions.length === 0) {
+    reviewBtn.style.display = 'none';
+  } else {
+    reviewBtn.style.display = 'inline-block';
+    reviewBtn.textContent = `Review ${missedQuestions.length} missed question${missedQuestions.length > 1 ? 's' : ''}`;
+  }
+}
+
+function reviewMissed() {
+  reviewMode = true;
+  reviewQueue = shuffle(missedQuestions);
+  reviewCurrent = 0;
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
